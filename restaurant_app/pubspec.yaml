@@ -1,0 +1,123 @@
+name: restaurant_billing_app
+description: Production-grade restaurant billing, GST invoice, and ledger management system.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.2.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # --- State Management ---
+  flutter_riverpod: ^2.5.1
+  riverpod_annotation: ^2.3.5
+
+  # --- Local Database (Offline-First) ---
+  isar: ^3.1.0+1
+  isar_flutter_libs: ^3.1.0+1
+  path_provider: ^2.1.2
+
+  # --- Firebase ---
+  firebase_core: ^2.27.0
+  firebase_auth: ^4.17.8
+  cloud_firestore: ^4.15.8
+  firebase_storage: ^11.6.9
+
+  # --- Routing ---
+  go_router: ^14.0.2
+
+  # --- PDF Generation ---
+  pdf: ^3.10.8
+  printing: ^5.12.0
+
+  # --- UI Components ---
+  flutter_form_builder: ^9.2.1
+  form_builder_validators: ^9.1.0
+  data_table_2: ^2.5.12
+  fl_chart: ^0.68.0
+  flutter_slidable: ^3.1.0
+  badges: ^3.1.2
+
+  # --- Date/Time ---
+  intl: ^0.19.0
+
+  # --- Sharing ---
+  share_plus: ^9.0.0
+  url_launcher: ^6.2.5
+
+  # --- Connectivity ---
+  connectivity_plus: ^6.0.3
+
+  # --- Secure Storage ---
+  flutter_secure_storage: ^9.0.0
+
+  # --- UUID ---
+  uuid: ^4.3.3
+
+  # --- JSON Serialization ---
+  json_annotation: ^4.8.1
+  freezed_annotation: ^2.4.1
+
+  # --- Logging ---
+  logger: ^2.0.2+1
+
+  # --- Bluetooth Printing ---
+  esc_pos_utils: ^1.1.0
+  esc_pos_bluetooth: ^0.4.1
+
+  # --- Icons ---
+  cupertino_icons: ^1.0.6
+  material_design_icons_flutter: ^7.0.7296
+
+  # --- Image Picking (for logos etc.) ---
+  image_picker: ^1.0.7
+
+  # --- Environment Config ---
+  flutter_dotenv: ^5.1.0
+
+  # --- Collection utilities ---
+  collection: ^1.18.0
+  equatable: ^2.0.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  # --- Code Generation ---
+  build_runner: ^2.4.8
+  isar_generator: ^3.1.0+1
+  json_serializable: ^6.7.1
+  freezed: ^2.4.7
+  riverpod_generator: ^2.4.0
+
+  # --- Linting ---
+  flutter_lints: ^4.0.0
+  very_good_analysis: ^5.1.0
+
+  # --- Testing ---
+  mockito: ^5.4.4
+  mocktail: ^1.0.3
+  fake_cloud_firestore: ^2.4.9
+  firebase_auth_mocks: ^0.13.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/fonts/
+    - assets/config/
+    - .env
+
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
+        - asset: assets/fonts/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Poppins-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700

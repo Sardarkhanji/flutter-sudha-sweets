@@ -1,0 +1,190 @@
+import 'dart:typed_data';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
+import 'package:flutter/services.dart' show rootBundle;
+
+/// PDF generation utilities shared across invoice and report modules.
+class PdfUtils {
+  const PdfUtils._();
+
+  /// Create a standard PDF document with default page format.
+  static pw.Document createDocument() {
+    return pw.Document(
+      theme: pw.ThemeData.withFont(
+        base: pw.Font.helvetica(),
+        bold: pw.Font.helveticaBold(),
+        italic: pw.Font.helveticaOblique(),
+        boldItalic: pw.Font.helveticaBoldOblique(),
+      ),
+    );
+  }
+
+  /// Standard page format — A4 with margins.
+  static const PdfPageFormat pageFormat = PdfPageFormat.a4;
+
+  /// Build a header row for invoice/report PDFs.
+  static pw.Widget buildHeader({
+    required String title,
+    String? subtitle,
+    String? businessName,
+    String? businessAddress,
+    String? gstin,
+  }) {
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        if (businessName != null)
+          pw.Text(
+            businessName,
+            style: pw.TextStyle(
+              fontSize: 20,
+              fontWeight: pw.FontWeight.bold,
+            ),
+          ),
+        if (businessAddress != null)
+          pw.Text(businessAddress, style: const pw.TextStyle(fontSize: 10)),
+        if (gstin != null)
+          pw.Text('GSTIN: $gstin',
+              style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold)),
+        pw.SizedBox(height: 16),
+        pw.Divider(thickness: 2),
+        pw.SizedBox(height: 8),
+        pw.Text(
+          title,
+          style: pw.TextStyle(
+            fontSize: 16,
+            fontWeight: pw.FontWeight.bold,
+          ),
+        ),
+        if (subtitle != null)
+          pw.Text(subtitle, style: const pw.TextStyle(fontSize: 10)),
+        pw.SizedBox(height: 8),
+        pw.Divider(),
+      ],
+    );
+  }
+
+  /// Build a standard table for invoice items.
+  static pw.Widget buildItemsTable({
+    required List<String> headers,
+    required List<List<String>> rows,
+    List<pw.Alignment>? alignments,
+    List<int>? columnFlex,
+  }) {
+    return pw.TableHelper.fromTextArray(
+      headerStyle: pw.TextStyle(
+        fontWeight: pw.FontWeight.bold,
+        fontSize: 9,
+      ),
+      headerDecoration: const pw.BoxDecoration(
+        color: PdfColors.grey200,
+      ),
+      cellStyle: const pw.TextStyle(fontSize: 9),
+      cellPadding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      cellAlignments: alignments != null
+          ? {
+              for (int i = 0; i < alignments.length; i++) i: alignments[i],
+            }
+          : null,
+      headers: headers,
+      data: rows,
+    );
+  }
+
+  /// Build footer with totals.
+  static pw.Widget buildTotals({
+    required double subtotal,
+    double? cgst,
+    double? sgst,
+    double? igst,
+    required double total,
+    String? amountInWords,
+  }) {
+    return pw.Container(
+      alignment: pw.Alignment.centerRight,
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.end,
+        children: [
+          _totalRow('Subtotal', subtotal),
+          if (cgst != null && cgst > 0) _totalRow('CGST', cgst),
+          if (sgst != null && sgst > 0) _totalRow('SGST', sgst),
+          if (igst != null && igst > 0) _totalRow('IGST', igst),
+          pw.Divider(),
+          _totalRow('Total', total, isBold: true, fontSize: 12),
+          if (amountInWords != null) ...[
+            pw.SizedBox(height: 8),
+            pw.Text(
+              'Amount in words: $amountInWords',
+              style: pw.TextStyle(
+                fontSize: 9,
+                fontStyle: pw.FontStyle.italic,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  static pw.Widget _totalRow(
+    String label,
+    double amount, {
+    bool isBold = false,
+    double fontSize = 10,
+  }) {
+    final style = pw.TextStyle(
+      fontSize: fontSize,
+      fontWeight: isBold ? pw.FontWeight.bold : pw.FontWeight.normal,
+    );
+    return pw.Padding(
+      padding: const pw.EdgeInsets.symmetric(vertical: 2),
+      child: pw.Row(
+        mainAxisSize: pw.MainAxisSize.min,
+        children: [
+          pw.SizedBox(
+            width: 100,
+            child: pw.Text(label, style: style),
+          ),
+          pw.SizedBox(
+            width: 100,
+            child: pw.Text(
+              '₹${amount.toStringAsFixed(2)}',
+              style: style,
+              textAlign: pw.TextAlign.right,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Build page footer.
+  static pw.Widget buildPageFooter({String? note}) {
+    return pw.Column(
+      children: [
+        pw.Divider(),
+        pw.SizedBox(height: 4),
+        if (note != null)
+          pw.Text(note, style: const pw.TextStyle(fontSize: 8)),
+        pw.Text(
+          'Generated by Restaurant Billing App',
+          style: const pw.TextStyle(fontSize: 7, color: PdfColors.grey500),
+        ),
+      ],
+    );
+  }
+
+  /// Share/print generated PDF.
+  static Future<void> sharePdf(Uint8List bytes, String filename) async {
+    await Printing.sharePdf(bytes: bytes, filename: filename);
+  }
+
+  /// Print PDF directly.
+  static Future<void> printPdf(Uint8List bytes) async {
+    await Printing.layoutPdf(onLayout: (_) => bytes);
+  }
+
+  /// Save PDF bytes for download.
+  static Uint8List finalize(pw.Document doc) => doc.save();
+}
