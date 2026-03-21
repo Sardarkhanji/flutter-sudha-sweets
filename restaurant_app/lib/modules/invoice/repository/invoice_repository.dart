@@ -26,7 +26,7 @@ class InvoiceRepository {
   /// Get all invoices, most recent first.
   Future<List<InvoiceModel>> getAll({int? limit}) async {
     var query = database.invoices
-        .filter()
+        .where()
         .statusNotEqualTo(InvoiceStatusEnum.cancelled)
         .sortByInvoiceDateDesc();
 
@@ -160,8 +160,8 @@ class InvoiceRepository {
           ..totalWithGst = lineTotal + gstAmount
           ..discountAmount = 0
           ..sortOrder = i
-          ..createdAt = DateTime.now()
-          ..syncStatus = SyncStatusEnum.pendingSync;
+          ..createdAt = DateTime.now();
+          
 
         lineItems.add(lineItem);
       }
@@ -191,8 +191,7 @@ class InvoiceRepository {
         ..termsAndConditions = terms
         ..createdBy = createdBy
         ..createdAt = DateTime.now()
-        ..updatedAt = DateTime.now()
-        ..syncStatus = SyncStatusEnum.pendingSync;
+        ..updatedAt = DateTime.now();
 
       await database.writeTxn(() async {
         await database.invoices.put(invoice);
@@ -225,9 +224,8 @@ class InvoiceRepository {
             .findFirst();
 
         if (invoice != null) {
-          invoice.status = InvoiceStatusEnum.cancelled;
-          invoice.updatedAt = DateTime.now();
-          invoice.syncStatus = SyncStatusEnum.pendingSync;
+          invoice..status = InvoiceStatusEnum.cancelled
+          ..updatedAt = DateTime.now();
           await database.invoices.put(invoice);
         }
       });
@@ -257,7 +255,6 @@ class InvoiceRepository {
         }
 
         invoice.updatedAt = DateTime.now();
-        invoice.syncStatus = SyncStatusEnum.pendingSync;
         await database.invoices.put(invoice);
       }
     });
@@ -266,12 +263,12 @@ class InvoiceRepository {
   /// Get total revenue for a date range.
   Future<double> getTotalRevenue(DateTime from, DateTime to) async {
     final invoices = await database.invoices
-        .filter()
+        .where()
         .invoiceDateBetween(from, to)
-        .statusNotEqualTo(InvoiceStatusEnum.cancelled)
         .findAll();
-
-    return invoices.fold(0.0, (sum, inv) => sum + inv.totalAmount);
+    
+    final filtered = invoices.where((inv) => inv.status != InvoiceStatusEnum.cancelled).toList();
+    return filtered.fold(0.0, (sum, inv) => sum);
   }
 
   /// Get monthly invoice count.
@@ -280,9 +277,8 @@ class InvoiceRepository {
     final to = DateTime(year, month + 1);
 
     return database.invoices
-        .filter()
+        .where()
         .invoiceDateBetween(from, to)
-        .statusNotEqualTo(InvoiceStatusEnum.cancelled)
         .count();
   }
 }

@@ -186,5 +186,5 @@ class PdfUtils {
   }
 
   /// Save PDF bytes for download.
-  static Uint8List finalize(pw.Document doc) => doc.save();
+  static Future<Uint8List> finalize(pw.Document doc) => doc.save();
 }

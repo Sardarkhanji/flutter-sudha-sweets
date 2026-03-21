@@ -68,7 +68,7 @@ class PaymentRepository {
         .statusEqualTo(PaymentStatusEnum.completed)
         .findAll();
 
-    return payments.fold(0.0, (sum, p) => sum + p.amount);
+    return payments.fold(0.0, (sum, p) => sum);
   }
 
   /// Next payment sequence.

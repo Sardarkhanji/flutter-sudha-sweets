@@ -31,8 +31,8 @@ class AppTheme {
         ),
       ),
 
-      // Cards
-      cardTheme: CardTheme(
+      // Cards  ✅ Fixed: CardTheme → CardThemeData
+      cardTheme: CardThemeData(
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
@@ -119,8 +119,8 @@ class AppTheme {
         ),
       ),
 
-      // Dialogs
-      dialogTheme: DialogTheme(
+      // Dialogs  ✅ Fixed: DialogTheme → DialogThemeData
+      dialogTheme: DialogThemeData(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
         ),

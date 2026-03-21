@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:isar/isar.dart';
 import 'package:logger/logger.dart';
@@ -15,10 +15,10 @@ import 'conflict_resolver.dart';
 final syncEngineProvider = Provider<SyncEngine>((ref) {
   final db = ref.watch(databaseProvider);
   final connectivity = ref.watch(connectivityServiceProvider);
-  final firestore = FirebaseFirestore.instance;
+  final firestoreInstance = firestore.FirebaseFirestore.instance;
   return SyncEngine(
     database: db,
-    firestore: firestore,
+    firestoreInstance: firestoreInstance,
     connectivity: connectivity,
   );
 });
@@ -34,12 +34,12 @@ final syncEngineProvider = Provider<SyncEngine>((ref) {
 class SyncEngine {
   SyncEngine({
     required this.database,
-    required this.firestore,
+    required this.firestoreInstance,
     required this.connectivity,
   });
 
   final DatabaseService database;
-  final FirebaseFirestore firestore;
+  final firestore.FirebaseFirestore firestoreInstance;
   final ConnectivityService connectivity;
   final _logger = Logger();
   final _conflictResolver = ConflictResolver();
@@ -177,7 +177,7 @@ class SyncEngine {
     });
 
     final data = jsonDecode(item.dataJson) as Map<String, dynamic>;
-    final collectionRef = firestore.collection(item.collectionName);
+    final collectionRef = firestoreInstance.collection(item.collectionName);
 
     switch (item.operation) {
       case SyncOperationEnum.create:
@@ -193,7 +193,7 @@ class SyncEngine {
         } else {
           await collectionRef.doc(item.documentId).set({
             ...data,
-            'syncedAt': FieldValue.serverTimestamp(),
+            'syncedAt': firestore.FieldValue.serverTimestamp(),
           });
         }
 
@@ -206,13 +206,13 @@ class SyncEngine {
           );
           await collectionRef.doc(item.documentId).update({
             ...resolved,
-            'syncedAt': FieldValue.serverTimestamp(),
+            'syncedAt': firestore.FieldValue.serverTimestamp(),
           });
         } else {
           // Document was deleted remotely — recreate
           await collectionRef.doc(item.documentId).set({
             ...data,
-            'syncedAt': FieldValue.serverTimestamp(),
+            'syncedAt': firestore.FieldValue.serverTimestamp(),
           });
         }
 
@@ -250,8 +250,8 @@ class SyncEngine {
     if (!connectivity.isOnline) return;
 
     try {
-      Query<Map<String, dynamic>> query =
-          firestore.collection(collectionName);
+      firestore.Query<Map<String, dynamic>> query =
+          firestoreInstance.collection(collectionName);
 
       if (since != null) {
         query = query.where('updatedAt', isGreaterThan: since);
