@@ -1,0 +1,9 @@
+{
+  "app_name": "Restaurant Billing",
+  "default_gst_rate": 5.0,
+  "currency": "INR",
+  "currency_symbol": "₹",
+  "invoice_prefix": "INV",
+  "payment_prefix": "PAY",
+  "fiscal_year_start_month": 4
+}

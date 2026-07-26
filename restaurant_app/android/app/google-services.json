@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "519581264840",
+    "project_id": "sudha-sweets",
+    "storage_bucket": "sudha-sweets.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:519581264840:android:bedc3eb3e982eba3a7aefd",
+        "android_client_info": {
+          "package_name": "com.example.restaurant_billing_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA7_l63j6UrUTT8CkNaqabC1ILjHf3i68U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

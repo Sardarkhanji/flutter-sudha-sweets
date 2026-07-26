@@ -1,0 +1,81 @@
+# =============================================================================
+# Docker Compose — Flutter Development Environment
+# Restaurant Billing & Ledger Management System
+# =============================================================================
+#
+# Usage:
+#   docker compose up -d          → Start environment
+#   docker compose exec flutter bash  → Enter container
+#   docker compose down           → Stop environment
+#
+# =============================================================================
+
+services:
+  flutter:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        USER_UID: ${HOST_UID:-1000}
+        USER_GID: ${HOST_GID:-1000}
+        FLUTTER_VERSION: "3.27.4"
+        GRADLE_VERSION: "8.5"
+    container_name: flutter-restaurant-dev
+    image: flutter-restaurant-dev:latest
+
+    # Keep container running
+    stdin_open: true
+    tty: true
+    command: bash
+
+    # Mount project source code
+    volumes:
+      # Project source — edit on host, build in container
+      - ./restaurant_app:/workspace
+
+      # Persist Gradle cache across container restarts
+      - gradle-cache:/home/developer/.gradle
+
+      # Persist pub cache across container restarts
+      - pub-cache:/home/developer/.pub-cache
+
+      # Persist Android SDK downloads
+      - android-sdk-cache:/opt/android-sdk
+
+      # USB passthrough for physical Android devices
+      - /dev/bus/usb:/dev/bus/usb
+
+    # Required for USB/ADB access to Android devices
+    privileged: true
+
+    # Network: host mode for ADB, DevTools, and hot reload
+    network_mode: host
+
+    environment:
+      - TERM=xterm-256color
+      - FLUTTER_HOME=/opt/flutter
+      - ANDROID_HOME=/opt/android-sdk
+      - ANDROID_SDK_ROOT=/opt/android-sdk
+      - JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+      - GRADLE_HOME=/opt/gradle
+      - PUB_CACHE=/home/developer/.pub-cache
+      - GRADLE_USER_HOME=/home/developer/.gradle
+      # Firebase project config (set in .env file)
+      - FIREBASE_PROJECT_ID=${FIREBASE_PROJECT_ID:-}
+      - FIREBASE_TOKEN=${FIREBASE_TOKEN:-}
+
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+        reservations:
+          memory: 4G
+
+volumes:
+  gradle-cache:
+    driver: local
+  pub-cache:
+    driver: local
+  android-sdk-cache:
+    driver: local
